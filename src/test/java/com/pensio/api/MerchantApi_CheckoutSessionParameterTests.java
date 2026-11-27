@@ -10,6 +10,7 @@ import org.junit.jupiter.api.Test;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 class MerchantApi_CheckoutSessionParameterTests {
 
@@ -20,10 +21,15 @@ class MerchantApi_CheckoutSessionParameterTests {
             protected APIResponse getAPIResponse(String method, HttpMethod httpMethod, Map<String, String> requestVars) {
                 assertEquals("checkoutSession", method);
                 assertEquals(HttpMethod.POST, httpMethod);
-                assertEquals("group_rm_1", requestVars.get("risk_manager_policy_group"));
-                assertEquals("policy_rm_1", requestVars.get("risk_manager_policy"));
-                assertEquals("group_mc_1", requestVars.get("max_conversion_policy_group"));
-                assertEquals("policy_mc_1", requestVars.get("max_conversion_policy"));
+                assertEquals("group_rm_1", requestVars.get("config[risk_manager_policy_group]"));
+                assertEquals("policy_rm_1", requestVars.get("config[risk_manager_policy]"));
+                assertEquals("group_mc_1", requestVars.get("config[max_conversion_policy_group]"));
+                assertEquals("policy_mc_1", requestVars.get("config[max_conversion_policy]"));
+
+                assertNull(requestVars.get("risk_manager_policy_group"));
+                assertNull(requestVars.get("risk_manager_policy"));
+                assertNull(requestVars.get("max_conversion_policy_group"));
+                assertNull(requestVars.get("max_conversion_policy"));
                 
                 APIResponse response = new APIResponse();
                 response.setBody(new Body());
@@ -39,6 +45,198 @@ class MerchantApi_CheckoutSessionParameterTests {
                 .setRiskManagerPolicy("policy_rm_1")
                 .setMaxConversionPolicyGroup("group_mc_1")
                 .setMaxConversionPolicy("policy_mc_1");
+
+        api.createCheckoutSession(request);
+    }
+
+    @Test
+    void createCheckoutSessionEmitsProfileGroupAndProfileIdParams() throws PensioAPIException {
+        final var api = new PensioMerchantAPI("http://base", "user", "pass") {
+            @Override
+            protected APIResponse getAPIResponse(String method, HttpMethod httpMethod, Map<String, String> requestVars) {
+                assertEquals("checkoutSession", method);
+                assertEquals(HttpMethod.POST, httpMethod);
+                assertEquals("pg_123", requestVars.get("config[profile_group]"));
+                assertEquals("pid_456", requestVars.get("config[profile_id]"));
+
+                assertNull(requestVars.get("profile_group"));
+                assertNull(requestVars.get("profile_id"));
+
+                APIResponse response = new APIResponse();
+                response.setBody(new Body());
+                return response;
+            }
+        };
+
+        CreateCheckoutSessionRequest request = new CreateCheckoutSessionRequest()
+                .setTerminal("Terminal")
+                .setAmount(Amount.get(100, Currency.DKK))
+                .setShopOrderId("order123")
+                .setProfileGroup("pg_123")
+                .setProfileId("pid_456");
+
+        api.createCheckoutSession(request);
+    }
+
+    @Test
+    void createCheckoutSessionOmitsProfileGroupAndProfileIdWhenNull() throws PensioAPIException {
+        final var api = new PensioMerchantAPI("http://base", "user", "pass") {
+            @Override
+            protected APIResponse getAPIResponse(String method, HttpMethod httpMethod, Map<String, String> requestVars) {
+                assertEquals("checkoutSession", method);
+                assertEquals(HttpMethod.POST, httpMethod);
+                assertNull(requestVars.get("config[profile_group]"));
+                assertNull(requestVars.get("config[profile_id]"));
+
+                assertNull(requestVars.get("profile_group"));
+                assertNull(requestVars.get("profile_id"));
+
+                APIResponse response = new APIResponse();
+                response.setBody(new Body());
+                return response;
+            }
+        };
+
+        CreateCheckoutSessionRequest request = new CreateCheckoutSessionRequest()
+                .setTerminal("Terminal")
+                .setAmount(Amount.get(100, Currency.DKK))
+                .setShopOrderId("order123");
+
+        api.createCheckoutSession(request);
+    }
+
+    @Test
+    void createCheckoutSessionEmitsProfileGroupOnlyWhenProfileIdIsNull() throws PensioAPIException {
+        final var api = new PensioMerchantAPI("http://base", "user", "pass") {
+            @Override
+            protected APIResponse getAPIResponse(String method, HttpMethod httpMethod, Map<String, String> requestVars) {
+                assertEquals("checkoutSession", method);
+                assertEquals(HttpMethod.POST, httpMethod);
+                assertEquals("pg_only", requestVars.get("config[profile_group]"));
+                assertNull(requestVars.get("config[profile_id]"));
+
+                assertNull(requestVars.get("profile_group"));
+                assertNull(requestVars.get("profile_id"));
+
+                APIResponse response = new APIResponse();
+                response.setBody(new Body());
+                return response;
+            }
+        };
+
+        CreateCheckoutSessionRequest request = new CreateCheckoutSessionRequest()
+                .setTerminal("Terminal")
+                .setAmount(Amount.get(100, Currency.DKK))
+                .setShopOrderId("order123")
+                .setProfileGroup("pg_only");
+
+        api.createCheckoutSession(request);
+    }
+
+    @Test
+    void createCheckoutSessionEmitsProfileIdOnlyWhenProfileGroupIsNull() throws PensioAPIException {
+        final var api = new PensioMerchantAPI("http://base", "user", "pass") {
+            @Override
+            protected APIResponse getAPIResponse(String method, HttpMethod httpMethod, Map<String, String> requestVars) {
+                assertEquals("checkoutSession", method);
+                assertEquals(HttpMethod.POST, httpMethod);
+                assertNull(requestVars.get("config[profile_group]"));
+                assertEquals("pid_only", requestVars.get("config[profile_id]"));
+
+                assertNull(requestVars.get("profile_group"));
+                assertNull(requestVars.get("profile_id"));
+
+                APIResponse response = new APIResponse();
+                response.setBody(new Body());
+                return response;
+            }
+        };
+
+        CreateCheckoutSessionRequest request = new CreateCheckoutSessionRequest()
+                .setTerminal("Terminal")
+                .setAmount(Amount.get(100, Currency.DKK))
+                .setShopOrderId("order123")
+                .setProfileId("pid_only");
+
+        api.createCheckoutSession(request);
+    }
+
+    @Test
+    void createCheckoutSessionEmitsAllSixConfigParametersSimultaneouslyAndNoLegacyKeys() throws PensioAPIException {
+        final var api = new PensioMerchantAPI("http://base", "user", "pass") {
+            @Override
+            protected APIResponse getAPIResponse(String method, HttpMethod httpMethod, Map<String, String> requestVars) {
+                assertEquals("checkoutSession", method);
+                assertEquals(HttpMethod.POST, httpMethod);
+
+                // Verify all 6 config[...] keys are correctly present with assigned values
+                assertEquals("rm_group_val", requestVars.get("config[risk_manager_policy_group]"));
+                assertEquals("rm_policy_val", requestVars.get("config[risk_manager_policy]"));
+                assertEquals("mc_group_val", requestVars.get("config[max_conversion_policy_group]"));
+                assertEquals("mc_policy_val", requestVars.get("config[max_conversion_policy]"));
+                assertEquals("prof_group_val", requestVars.get("config[profile_group]"));
+                assertEquals("prof_id_val", requestVars.get("config[profile_id]"));
+
+                // Verify no legacy un-prefixed keys exist
+                assertNull(requestVars.get("risk_manager_policy_group"));
+                assertNull(requestVars.get("risk_manager_policy"));
+                assertNull(requestVars.get("max_conversion_policy_group"));
+                assertNull(requestVars.get("max_conversion_policy"));
+                assertNull(requestVars.get("profile_group"));
+                assertNull(requestVars.get("profile_id"));
+
+                APIResponse response = new APIResponse();
+                response.setBody(new Body());
+                return response;
+            }
+        };
+
+        CreateCheckoutSessionRequest request = new CreateCheckoutSessionRequest()
+                .setTerminal("Terminal")
+                .setAmount(Amount.get(100, Currency.DKK))
+                .setShopOrderId("order123")
+                .setRiskManagerPolicyGroup("rm_group_val")
+                .setRiskManagerPolicy("rm_policy_val")
+                .setMaxConversionPolicyGroup("mc_group_val")
+                .setMaxConversionPolicy("mc_policy_val")
+                .setProfileGroup("prof_group_val")
+                .setProfileId("prof_id_val");
+
+        api.createCheckoutSession(request);
+    }
+
+    @Test
+    void createCheckoutSessionOmitsAllConfigParametersWhenNull() throws PensioAPIException {
+        final var api = new PensioMerchantAPI("http://base", "user", "pass") {
+            @Override
+            protected APIResponse getAPIResponse(String method, HttpMethod httpMethod, Map<String, String> requestVars) {
+                assertEquals("checkoutSession", method);
+                assertEquals(HttpMethod.POST, httpMethod);
+
+                assertNull(requestVars.get("config[risk_manager_policy_group]"));
+                assertNull(requestVars.get("config[risk_manager_policy]"));
+                assertNull(requestVars.get("config[max_conversion_policy_group]"));
+                assertNull(requestVars.get("config[max_conversion_policy]"));
+                assertNull(requestVars.get("config[profile_group]"));
+                assertNull(requestVars.get("config[profile_id]"));
+
+                assertNull(requestVars.get("risk_manager_policy_group"));
+                assertNull(requestVars.get("risk_manager_policy"));
+                assertNull(requestVars.get("max_conversion_policy_group"));
+                assertNull(requestVars.get("max_conversion_policy"));
+                assertNull(requestVars.get("profile_group"));
+                assertNull(requestVars.get("profile_id"));
+
+                APIResponse response = new APIResponse();
+                response.setBody(new Body());
+                return response;
+            }
+        };
+
+        CreateCheckoutSessionRequest request = new CreateCheckoutSessionRequest()
+                .setTerminal("Terminal")
+                .setAmount(Amount.get(100, Currency.DKK))
+                .setShopOrderId("order123");
 
         api.createCheckoutSession(request);
     }

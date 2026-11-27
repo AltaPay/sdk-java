@@ -9,6 +9,8 @@ public class CreateCheckoutSessionRequest extends PaymentRequest<CreateCheckoutS
     private String riskManagerPolicy;
     private String maxConversionPolicyGroup;
     private String maxConversionPolicy;
+    private String profileGroup;
+    private String profileId;
 
     public List<String> getTerminals() {
         return terminals;
@@ -51,6 +53,24 @@ public class CreateCheckoutSessionRequest extends PaymentRequest<CreateCheckoutS
 
     public CreateCheckoutSessionRequest setMaxConversionPolicy(String maxConversionPolicy) {
         this.maxConversionPolicy = maxConversionPolicy;
+        return this;
+    }
+
+    public String getProfileGroup() {
+        return profileGroup;
+    }
+
+    public CreateCheckoutSessionRequest setProfileGroup(String profileGroup) {
+        this.profileGroup = profileGroup;
+        return this;
+    }
+
+    public String getProfileId() {
+        return profileId;
+    }
+
+    public CreateCheckoutSessionRequest setProfileId(String profileId) {
+        this.profileId = profileId;
         return this;
     }
 }

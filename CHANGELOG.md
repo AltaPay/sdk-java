@@ -1,6 +1,10 @@
 # Changelog
 All notable changes to this project will be documented in this file.
 
+## [3.1.31]
+- Added `profile_group` and `profile_id` configuration parameters to `createCheckoutSession` API call.
+- Fixed configuration parameters mapping to be resolved in the gateway: `risk_manager_policy_group`, `risk_manager_policy`, `max_conversion_policy_group`, `max_conversion_policy`
+
 ## [3.1.30]
 - Added `estimatedAmount` to `paymentRequest` and `ReserveSubscriptionChargeRequest`.
 
