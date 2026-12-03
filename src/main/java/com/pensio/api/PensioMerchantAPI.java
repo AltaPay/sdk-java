@@ -764,16 +764,22 @@ public class PensioMerchantAPI extends PensioAbstractAPI
             addTerminals(params, createCheckoutSessionRequest.getTerminals());
         }
         if (createCheckoutSessionRequest.getRiskManagerPolicyGroup() != null) {
-            addParam(params, "risk_manager_policy_group", createCheckoutSessionRequest.getRiskManagerPolicyGroup());
+            addParam(params, "config[risk_manager_policy_group]", createCheckoutSessionRequest.getRiskManagerPolicyGroup());
         }
         if (createCheckoutSessionRequest.getRiskManagerPolicy() != null) {
-            addParam(params, "risk_manager_policy", createCheckoutSessionRequest.getRiskManagerPolicy());
+            addParam(params, "config[risk_manager_policy]", createCheckoutSessionRequest.getRiskManagerPolicy());
         }
         if (createCheckoutSessionRequest.getMaxConversionPolicyGroup() != null) {
-            addParam(params, "max_conversion_policy_group", createCheckoutSessionRequest.getMaxConversionPolicyGroup());
+            addParam(params, "config[max_conversion_policy_group]", createCheckoutSessionRequest.getMaxConversionPolicyGroup());
         }
         if (createCheckoutSessionRequest.getMaxConversionPolicy() != null) {
-            addParam(params, "max_conversion_policy", createCheckoutSessionRequest.getMaxConversionPolicy());
+            addParam(params, "config[max_conversion_policy]", createCheckoutSessionRequest.getMaxConversionPolicy());
+        }
+        if (createCheckoutSessionRequest.getProfileGroup() != null) {
+            addParam(params, "config[profile_group]", createCheckoutSessionRequest.getProfileGroup());
+        }
+        if (createCheckoutSessionRequest.getProfileId() != null) {
+            addParam(params, "config[profile_id]", createCheckoutSessionRequest.getProfileId());
         }
 
         return checkoutSession(apiUrl, params);
