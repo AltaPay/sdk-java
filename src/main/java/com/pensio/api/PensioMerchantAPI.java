@@ -357,6 +357,9 @@ public class PensioMerchantAPI extends PensioAbstractAPI
 			addParam(params, "config[callback_verify_order]", paymentRequest.getConfig().getCallbackVerifyOrder());
 			addParam(params, "fraud_service", paymentRequest.getConfig().getFraudService());
 			addParam(params, "account_offer", paymentRequest.getConfig().getAccountOffer());
+			addParam(params, "config[profile_group]", paymentRequest.getConfig().getProfileGroup());
+			addParam(params, "config[profile_id]", paymentRequest.getConfig().getProfileId());
+			addParam(params, "config[instrument_id]", paymentRequest.getConfig().getInstrumentId());
 		}
 
 		addCustomerInfo(paymentRequest, params);

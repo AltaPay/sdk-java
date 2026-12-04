@@ -5,11 +5,13 @@ import com.pensio.Currency;
 import com.pensio.api.generated.APIResponse;
 import com.pensio.api.generated.Body;
 import com.pensio.api.request.CreateCheckoutSessionRequest;
+import com.pensio.api.request.PaymentRequestConfig;
 import org.junit.jupiter.api.Test;
 
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
 class MerchantApi_CheckoutSessionParameterTests {
@@ -237,6 +239,157 @@ class MerchantApi_CheckoutSessionParameterTests {
                 .setTerminal("Terminal")
                 .setAmount(Amount.get(100, Currency.DKK))
                 .setShopOrderId("order123");
+
+        api.createCheckoutSession(request);
+    }
+
+    @Test
+    void createCheckoutSessionPreservesPaymentRequestConfigValuesWhenTopLevelFieldsAreNull() throws PensioAPIException {
+        final var api = new PensioMerchantAPI("http://base", "user", "pass") {
+            @Override
+            protected APIResponse getAPIResponse(String method, HttpMethod httpMethod, Map<String, String> requestVars) {
+                assertEquals("checkoutSession", method);
+                assertEquals(HttpMethod.POST, httpMethod);
+                assertEquals("cfg_pg", requestVars.get("config[profile_group]"));
+                assertEquals("cfg_pid", requestVars.get("config[profile_id]"));
+                assertEquals("cfg_inst", requestVars.get("config[instrument_id]"));
+
+                APIResponse response = new APIResponse();
+                response.setBody(new Body());
+                return response;
+            }
+        };
+
+        CreateCheckoutSessionRequest request = new CreateCheckoutSessionRequest()
+                .setTerminal("Terminal")
+                .setAmount(Amount.get(100, Currency.DKK))
+                .setShopOrderId("order123")
+                .setConfig(new PaymentRequestConfig()
+                        .setProfileGroup("cfg_pg")
+                        .setProfileId("cfg_pid")
+                        .setInstrumentId("cfg_inst"));
+
+        api.createCheckoutSession(request);
+    }
+
+    @Test
+    void createCheckoutSessionTopLevelProfileFieldsTakePrecedenceOverPaymentRequestConfig() throws PensioAPIException {
+        final var api = new PensioMerchantAPI("http://base", "user", "pass") {
+            @Override
+            protected APIResponse getAPIResponse(String method, HttpMethod httpMethod, Map<String, String> requestVars) {
+                assertEquals("checkoutSession", method);
+                assertEquals(HttpMethod.POST, httpMethod);
+                assertEquals("top_pg", requestVars.get("config[profile_group]"));
+                assertEquals("top_pid", requestVars.get("config[profile_id]"));
+                assertEquals("cfg_inst", requestVars.get("config[instrument_id]"));
+
+                APIResponse response = new APIResponse();
+                response.setBody(new Body());
+                return response;
+            }
+        };
+
+        CreateCheckoutSessionRequest request = new CreateCheckoutSessionRequest()
+                .setTerminal("Terminal")
+                .setAmount(Amount.get(100, Currency.DKK))
+                .setShopOrderId("order123")
+                .setConfig(new PaymentRequestConfig()
+                        .setProfileGroup("cfg_pg")
+                        .setProfileId("cfg_pid")
+                        .setInstrumentId("cfg_inst"))
+                .setProfileGroup("top_pg")
+                .setProfileId("top_pid");
+
+        api.createCheckoutSession(request);
+    }
+
+    @Test
+    void createCheckoutSessionPartialTopLevelOverridePreservesRemainingPaymentRequestConfigValues() throws PensioAPIException {
+        final var api = new PensioMerchantAPI("http://base", "user", "pass") {
+            @Override
+            protected APIResponse getAPIResponse(String method, HttpMethod httpMethod, Map<String, String> requestVars) {
+                assertEquals("checkoutSession", method);
+                assertEquals(HttpMethod.POST, httpMethod);
+                assertEquals("top_pg", requestVars.get("config[profile_group]"));
+                assertEquals("cfg_pid", requestVars.get("config[profile_id]"));
+                assertEquals("cfg_inst", requestVars.get("config[instrument_id]"));
+
+                APIResponse response = new APIResponse();
+                response.setBody(new Body());
+                return response;
+            }
+        };
+
+        CreateCheckoutSessionRequest request = new CreateCheckoutSessionRequest()
+                .setTerminal("Terminal")
+                .setAmount(Amount.get(100, Currency.DKK))
+                .setShopOrderId("order123")
+                .setConfig(new PaymentRequestConfig()
+                        .setProfileGroup("cfg_pg")
+                        .setProfileId("cfg_pid")
+                        .setInstrumentId("cfg_inst"))
+                .setProfileGroup("top_pg");
+
+        api.createCheckoutSession(request);
+    }
+
+    @Test
+    void createCheckoutSessionPartialTopLevelProfileIdOverridePreservesRemainingPaymentRequestConfigValues() throws PensioAPIException {
+        final var api = new PensioMerchantAPI("http://base", "user", "pass") {
+            @Override
+            protected APIResponse getAPIResponse(String method, HttpMethod httpMethod, Map<String, String> requestVars) {
+                assertEquals("checkoutSession", method);
+                assertEquals(HttpMethod.POST, httpMethod);
+                assertEquals("cfg_pg", requestVars.get("config[profile_group]"));
+                assertEquals("top_pid", requestVars.get("config[profile_id]"));
+                assertEquals("cfg_inst", requestVars.get("config[instrument_id]"));
+                assertEquals("https://example.com/ok", requestVars.get("config[callback_ok]"));
+
+                APIResponse response = new APIResponse();
+                response.setBody(new Body());
+                return response;
+            }
+        };
+
+        CreateCheckoutSessionRequest request = new CreateCheckoutSessionRequest()
+                .setTerminal("Terminal")
+                .setAmount(Amount.get(100, Currency.DKK))
+                .setShopOrderId("order123")
+                .setConfig(new PaymentRequestConfig()
+                        .setCallbackOk("https://example.com/ok")
+                        .setProfileGroup("cfg_pg")
+                        .setProfileId("cfg_pid")
+                        .setInstrumentId("cfg_inst"))
+                .setProfileId("top_pid");
+
+        api.createCheckoutSession(request);
+    }
+
+    @Test
+    void createCheckoutSessionWithEmptyPaymentRequestConfigOmitsProfileAndInstrumentParams() throws PensioAPIException {
+        final var api = new PensioMerchantAPI("http://base", "user", "pass") {
+            @Override
+            protected APIResponse getAPIResponse(String method, HttpMethod httpMethod, Map<String, String> requestVars) {
+                assertEquals("checkoutSession", method);
+                assertEquals(HttpMethod.POST, httpMethod);
+                assertFalse(requestVars.containsKey("config[profile_group]"));
+                assertFalse(requestVars.containsKey("config[profile_id]"));
+                assertFalse(requestVars.containsKey("config[instrument_id]"));
+                assertFalse(requestVars.containsKey("profile_group"));
+                assertFalse(requestVars.containsKey("profile_id"));
+                assertFalse(requestVars.containsKey("instrument_id"));
+
+                APIResponse response = new APIResponse();
+                response.setBody(new Body());
+                return response;
+            }
+        };
+
+        CreateCheckoutSessionRequest request = new CreateCheckoutSessionRequest()
+                .setTerminal("Terminal")
+                .setAmount(Amount.get(100, Currency.DKK))
+                .setShopOrderId("order123")
+                .setConfig(new PaymentRequestConfig());
 
         api.createCheckoutSession(request);
     }
