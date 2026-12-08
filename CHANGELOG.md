@@ -1,6 +1,9 @@
 # Changelog
 All notable changes to this project will be documented in this file.
 
+## [3.1.32]
+- Added `profileGroup`, `profileId`, and `instrumentId` fields to `PaymentRequestConfig` and serialized them as `config[profile_group]`, `config[profile_id]`, and `config[instrument_id]` on `createPaymentRequest` (and `PaymentRequest`-based calls).
+
 ## [3.1.31]
 - Added `profile_group` and `profile_id` configuration parameters to `createCheckoutSession` API call.
 - Fixed configuration parameters mapping to be resolved in the gateway: `risk_manager_policy_group`, `risk_manager_policy`, `max_conversion_policy_group`, `max_conversion_policy`

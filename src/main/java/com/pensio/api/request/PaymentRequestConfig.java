@@ -11,6 +11,9 @@ public class PaymentRequestConfig
 	private String callbackVerifyOrder;
 	private String fraudService;
 	private String accountOffer;
+	private String profileGroup;
+	private String profileId;
+	private String instrumentId;
 	
 	public String getCallbackForm()
 	{
@@ -106,6 +109,39 @@ public class PaymentRequestConfig
 
 	public PaymentRequestConfig setCallbackVerifyOrder(String callbackVerifyOrder) {
 		this.callbackVerifyOrder = callbackVerifyOrder;
+		return this;
+	}
+
+	public String getProfileGroup()
+	{
+		return profileGroup;
+	}
+
+	public PaymentRequestConfig setProfileGroup(String profileGroup)
+	{
+		this.profileGroup = profileGroup;
+		return this;
+	}
+
+	public String getProfileId()
+	{
+		return profileId;
+	}
+
+	public PaymentRequestConfig setProfileId(String profileId)
+	{
+		this.profileId = profileId;
+		return this;
+	}
+
+	public String getInstrumentId()
+	{
+		return instrumentId;
+	}
+
+	public PaymentRequestConfig setInstrumentId(String instrumentId)
+	{
+		this.instrumentId = instrumentId;
 		return this;
 	}
 }
