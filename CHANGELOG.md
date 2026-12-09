@@ -1,6 +1,9 @@
 # Changelog
 All notable changes to this project will be documented in this file.
 
+## [3.1.33]
+- Added optional `ProfileInstrument` (`ProfileGroup`, `ProfileId`, `InstrumentId`) element to `Transaction` in `APIResponse.xsd` and regenerated JAXB models.
+
 ## [3.1.32]
 - Added `profileGroup`, `profileId`, and `instrumentId` fields to `PaymentRequestConfig` and serialized them as `config[profile_group]`, `config[profile_id]`, and `config[instrument_id]` on `createPaymentRequest` (and `PaymentRequest`-based calls).
 
