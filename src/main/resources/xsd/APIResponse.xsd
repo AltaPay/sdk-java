@@ -647,6 +647,14 @@
                         type="ReconciliationIdentifiers"/>
             <xs:element name="Authentication" type="Authentication" maxOccurs="1" minOccurs="0"/>
             <xs:element name="AcquirerTransactionData" type="AcquirerTransactionData" maxOccurs="1" minOccurs="0"/>
+            <xs:element name="ProfileInstrument" type="ProfileInstrument" maxOccurs="1" minOccurs="0"/>
+        </xs:all>
+    </xs:complexType>
+    <xs:complexType name="ProfileInstrument">
+        <xs:all>
+            <xs:element name="ProfileGroup" type="xs:string" maxOccurs="1" minOccurs="0"/>
+            <xs:element name="ProfileId" type="xs:string" maxOccurs="1" minOccurs="0"/>
+            <xs:element name="InstrumentId" type="xs:string" maxOccurs="1" minOccurs="0"/>
         </xs:all>
     </xs:complexType>
     <xs:complexType name="Authentication">
